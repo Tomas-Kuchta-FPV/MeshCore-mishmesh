@@ -3,6 +3,7 @@
 #include <helpers/sensors/LocationProvider.h>
 #include <mishmesh/Version.h>
 #include <mishmesh/applets/NotificationApplet.h>
+#include <mishmesh/applets/KeypadApplet.h>
 #include <mishmesh/applets/onboarding_logo.h>   // MeshCore + mishmesh wordmarks
 #include <mishmesh/applets/ClockAlertApplet.h>
 #include <mishmesh/core/ClockService.h>
@@ -314,6 +315,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   mishmesh::clockService().begin(&_theStorage);   // alarm / world cities / timer duration
   ctx.sound = &_sound;
   _host = new mishmesh::AppletHost(_display, ctx);
+  mishmesh::keypadApplet().setExternalKeyboardPresent(_tcaKeyboard.begin());
   // A panel flush blocks this loop for hundreds of ms, and the sequencer only
   // ends a note when it is ticked - so without this a note that falls due mid
   // flush plays until the flush finishes, and the one after it starts late.
@@ -325,6 +327,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   _host->setSleepOrientation(sleepOrientation());
   _host->setWakeHomeMillis(mishmesh::wakeHomeMillis(wakeHomeIndex()));
   _host->setUiRotation(mishmesh::uiPrefs().rotation());
+  if (_tcaKeyboard.detected()) _host->addSource(&_tcaKeyboard);
 
   _menu = new mishmesh::AppMenuApplet();
   _lock = new mishmesh::LockApplet();
@@ -1479,4 +1482,3 @@ bool UITask::MishmeshStorage::save(const char* key, const uint8_t* src, uint8_t 
   f.close();
   return w == (size_t)toWrite;
 }
-

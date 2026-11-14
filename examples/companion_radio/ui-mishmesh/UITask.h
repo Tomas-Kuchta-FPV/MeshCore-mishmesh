@@ -52,6 +52,7 @@ class UITask : public AbstractUITask, public mishmesh::AppServices, public mishm
   SensorManager* _sensors;
   NodePrefs* _node_prefs;
   mishmesh::AppletHost* _host;
+  mishmesh::TCA8418KeyboardSource _tcaKeyboard;
   mishmesh::HomeApplet* _home;
   mishmesh::AppMenuApplet* _menu;
   mishmesh::LockApplet* _lock;
