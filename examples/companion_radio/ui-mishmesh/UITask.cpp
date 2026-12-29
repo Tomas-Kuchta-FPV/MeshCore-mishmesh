@@ -1,6 +1,7 @@
 #include "UITask.h"
 #include "target.h"   // rtc_clock
 #include <helpers/sensors/LocationProvider.h>
+#include <Wire.h>
 #include <mishmesh/Version.h>
 #include <mishmesh/applets/NotificationApplet.h>
 #include <mishmesh/applets/KeypadApplet.h>
@@ -315,7 +316,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   mishmesh::clockService().begin(&_theStorage);   // alarm / world cities / timer duration
   ctx.sound = &_sound;
   _host = new mishmesh::AppletHost(_display, ctx);
-  mishmesh::keypadApplet().setExternalKeyboardPresent(_tcaKeyboard.begin());
+  mishmesh::keypadApplet().setExternalKeyboardPresent(_tcaKeyboard.begin(Wire1));
   // A panel flush blocks this loop for hundreds of ms, and the sequencer only
   // ends a note when it is ticked - so without this a note that falls due mid
   // flush plays until the flush finishes, and the one after it starts late.

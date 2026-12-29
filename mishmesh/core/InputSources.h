@@ -4,6 +4,8 @@
 #include <mishmesh/core/InputSource.h>
 #include <mishmesh/core/InputMapping.h>
 
+class TwoWire;
+
 namespace mishmesh {
 
 // One button mapped to its GestureMap.click event. Edge-triggered: fires once on
@@ -83,13 +85,9 @@ public:
   void setRepeatMask(uint16_t mask) override { _repeatMask = mask; }
 };
 
-// TCA8418 3x4 matrix keyboard. It is detected and configured by begin(); when
-// present, poll() translates the Meshtastic T9 layout into text and navigation.
 class TCA8418KeyboardSource : public InputSource {
-public:
-  enum : uint8_t { KEY_COUNT = 12, REPORT_QUEUE_SIZE = 4 };
-
-private:
+  enum : uint8_t { REPORT_QUEUE_SIZE = 4 };
+  ::TwoWire* _wire = nullptr;
   InputReport _reports[REPORT_QUEUE_SIZE];
   uint8_t _reportHead = 0;
   uint8_t _reportCount = 0;
@@ -110,7 +108,7 @@ private:
   void handleKeyEvent(uint8_t keyEvent, uint32_t now);
 
 public:
-  bool begin();
+  bool begin(::TwoWire& wire);
   bool detected() const { return _detected; }
   bool poll(InputReport& out) override;
 };
